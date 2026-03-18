@@ -108,10 +108,19 @@ $(document).ready(function () {
 
   function deleteTask(id) {
     if (confirm("Are you sure you want to delete this task?")) {
-      tasks = tasks.filter((t) => t.id !== id);
-      saveTasks();
-      renderTasks();
-      showFeedback("Task deleted", "success");
+      const taskElement = $(`#task-${id}`);
+      taskElement.css({
+        opacity: 0,
+        transform: "translateX(20px)",
+        transition: "all 0.3s ease-out",
+      });
+
+      setTimeout(() => {
+        tasks = tasks.filter((t) => t.id !== id);
+        saveTasks();
+        renderTasks();
+        showFeedback("Task deleted", "success");
+      }, 300);
     }
   }
 
@@ -156,31 +165,32 @@ $(document).ready(function () {
 
     filteredTasks.forEach((task) => {
       const li = $("<li>")
-        .addClass("d-flex align-items-center p-2")
+        .addClass("d-flex align-items-center p-3")
+        .attr("id", `task-${task.id}`)
         .attr("role", "listitem");
 
       if (task.completed) {
         li.addClass("completed");
       }
 
-      // Checkbox
+      // Custom Checkbox
       const checkbox = $("<input>")
         .attr("type", "checkbox")
-        .addClass("me-2")
+        .addClass("custom-checkbox")
         .prop("checked", task.completed)
         .on("change", () => toggleTask(task.id));
 
       // Task text
       const span = $("<span>")
-        .addClass("task-text flex-grow-1")
+        .addClass("task-text flex-grow-1 ms-3")
         .text(task.text)
         .on("dblclick", () => editTask(task.id));
 
       // Delete button
       const deleteBtn = $("<button>")
-        .addClass("btn btn-sm btn-outline-danger ms-2")
+        .addClass("btn-delete ms-2")
         .attr("aria-label", "Delete task")
-        .html("&times;")
+        .html('<svg xmlns="http://www.w3.org/2003/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>')
         .on("click", () => deleteTask(task.id));
 
       li.append(checkbox, span, deleteBtn);

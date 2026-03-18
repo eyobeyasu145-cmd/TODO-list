@@ -2,122 +2,262 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f8f9fa;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      margin: 0;
     }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
+
+    .app-container {
+      width: 100%;
+      max-width: 550px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.025em;
+      margin-bottom: 2rem;
+    }
+
+    .input-group-custom {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    #taskInput {
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      transition: all 0.2s ease;
       background: white;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-      padding: 2rem;
     }
-    #taskList {
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      min-height: 200px;
-      max-height: 400px;
-      overflow-y: auto;
+
+    #taskInput:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      outline: none;
     }
-    #addTask, #completeAll, #clearCompleted {
+
+    .btn-action {
+      border-radius: 10px;
+      padding: 0.6rem 1.2rem;
+      font-weight: 600;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-action:active {
+      transform: translateY(0);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .btn-filter {
+      background: #f1f5f9;
       border: none;
-      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
       transition: all 0.2s;
     }
-    #taskInput {
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      transition: border-color 0.2s;
+
+    .btn-filter.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
     }
-    #taskInput:focus {
-      border-color: #007bff;
-      box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+
+    #taskList {
+      margin-top: 1rem;
+      max-height: 450px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
     }
+
+    #taskList::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #taskList::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 20px;
+    }
+
     #taskList li {
-      padding: 12px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      padding: 1rem;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #eee;
-      transition: background-color 0.2s;
+      gap: 1rem;
+      border: 1px solid #f1f5f9;
+      transition: all 0.2s ease;
+      animation: fadeIn 0.4s ease-out;
     }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
     #taskList li:hover {
-      background-color: #f8f9fa;
+      border-color: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
-    #taskList li:last-child {
-      border-bottom: none;
-    }
-    #taskList li.completed span {
-      text-decoration: line-through;
-      color: #6c757d;
-    }
-    #taskList li button {
-      background: none;
-      color: #888;
-      border: none;
-      font-size: 1.2rem;
-      transition: color 0.2s;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 4px;
-    }
-    #taskList li button:hover {
-      color: #ff0000;
-      background-color: #ffeaea;
-    }
-    .edit-input {
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      padding: 4px 8px;
-      flex-grow: 1;
-      margin-right: 8px;
-    }
+
     .task-text {
-      flex-grow: 1;
-      margin-left: 8px;
+      flex: 1;
+      font-weight: 500;
+      color: var(--text-dark);
       cursor: pointer;
     }
-    .task-text:hover {
-      background-color: #e9ecef;
-      padding: 2px 4px;
-      border-radius: 4px;
+
+    .completed .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.6;
     }
-    @media (max-width: 768px) {
-      .container {
-        padding: 1rem;
+
+    .btn-delete {
+      color: #94a3b8;
+      background: transparent;
+      border: none;
+      padding: 0.4rem;
+      border-radius: 6px;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+
+    .btn-delete:hover {
+      color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .custom-checkbox:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .custom-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 14px;
+      left: 3px;
+      top: -2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .app-container {
+        padding: 1.5rem;
       }
-      #taskList li {
+      .btn-action {
+        width: 100%;
+        justify-content: center;
+      }
+      .d-flex.gap-2 {
         flex-direction: column;
-        align-items: flex-start;
-      }
-      .task-text {
-        margin-left: 0;
-        margin-bottom: 8px;
       }
     }
   </style>
-  <title>To-Do List App</title>
+  <title>Elite To-Do</title>
 </head>
 <body>
-  <div class="container">
-    <h1 class="text-center text-dark mb-4">My To-Do List</h1>
+  <div class="app-container">
+    <h1 class="text-center">Task Master</h1>
 
-    <input type="text" id="taskInput" class="form-control my-2 p-2" placeholder="Enter a new task...." aria-label="New task input">
-    <button id="addTask" class="btn btn-success" aria-label="Add task">Add Task</button>
-    <button id="completeAll" class="btn btn-primary ms-2" aria-label="Mark all tasks complete">Complete All</button>
-    <button id="clearCompleted" class="btn btn-warning ms-2" aria-label="Clear completed tasks">Clear Completed</button>
-    <div class="mt-3">
-      <button id="filterAll" class="btn btn-outline-secondary btn-sm me-1" aria-label="Show all tasks">All</button>
-      <button id="filterActive" class="btn btn-outline-secondary btn-sm me-1" aria-label="Show active tasks">Active</button>
-      <button id="filterCompleted" class="btn btn-outline-secondary btn-sm" aria-label="Show completed tasks">Completed</button>
+    <div class="input-group-custom">
+      <input type="text" id="taskInput" class="form-control mb-3" placeholder="What needs to be done?" aria-label="New task input">
+      <div class="d-flex gap-2 mb-4">
+        <button id="addTask" class="btn btn-primary btn-action flex-grow-1" aria-label="Add task">
+          <span>Add Task</span>
+        </button>
+      </div>
     </div>
-     <ul id="taskList" class="list-unstyled p-0 mt-4" role="list" aria-label="Task list"></ul>
+
+    <div class="filter-bar">
+      <button id="filterAll" class="btn-filter active" aria-label="Show all tasks">All</button>
+      <button id="filterActive" class="btn-filter" aria-label="Show active tasks">Active</button>
+      <button id="filterCompleted" class="btn-filter" aria-label="Show completed tasks">Completed</button>
+    </div>
+
+    <ul id="taskList" class="list-unstyled" role="list" aria-label="Task list"></ul>
+
+    <div class="mt-4 pt-4 border-top d-flex flex-wrap gap-2 justify-content-center">
+      <button id="completeAll" class="btn btn-outline-primary btn-action btn-sm" aria-label="Mark all tasks complete">
+        Complete All
+      </button>
+      <button id="clearCompleted" class="btn btn-outline-danger btn-action btn-sm" aria-label="Clear completed tasks">
+        Clear Completed
+      </button>
+    </div>
   </div>
    
        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
